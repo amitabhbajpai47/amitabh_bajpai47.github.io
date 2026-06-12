@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amitabh Bajpai — AI-Integrated Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:#08090b;color:#e2ddd4;font-family:'Inter',sans-serif;font-weight:300;overflow-x:hidden}
+
+  /* Animations */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes scanline{0%{transform:translateY(-100%)}100%{transform:translateY(3000%)}}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+  @keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  @keyframes borderGlow{0%,100%{border-color:rgba(99,207,255,0.15)}50%{border-color:rgba(99,207,255,0.5)}}
+  @keyframes modalIn{from{opacity:0;transform:scale(0.96) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+  .reveal{opacity:0;transform:translateY(32px);transition:opacity 0.7s cubic-bezier(.4,0,.2,1),transform 0.7s cubic-bezier(.4,0,.2,1)}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+
+  /* NAV */
+  .topnav{position:sticky;top:0;z-index:100;background:rgba(8,9,11,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:0.5px solid #1a1a20;padding:0 2.5rem;display:flex;align-items:center;justify-content:space-between;height:52px}
+  .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:18px;color:#3a3a44;letter-spacing:0.12em}
+  .nav-links{display:flex;gap:4px}
+  .nav-link{background:transparent;border:none;padding:6px 14px;font-size:11px;color:#4a4a52;cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:0.1em;border-radius:20px;transition:all 0.2s}
+  .nav-link:hover{color:#e2ddd4;background:rgba(255,255,255,0.04)}
+  .nav-link.active{color:#63cfff;background:rgba(99,207,255,0.08)}
+
+  /* HERO */
+  .hero{padding:4rem 2.5rem 3.5rem;position:relative;border-bottom:0.5px solid #1e1e24;overflow:hidden;min-height:420px;display:flex;flex-direction:column;justify-content:center}
+  .scan{position:absolute;left:0;right:0;height:2px;background:rgba(99,207,255,0.04);animation:scanline 6s linear infinite;pointer-events:none}
+  .hero-glow{position:absolute;top:-80px;right:-100px;width:500px;height:500px;border-radius:50%;background:rgba(99,207,255,0.04);pointer-events:none}
+  .hero-glow2{position:absolute;bottom:-60px;left:-60px;width:320px;height:320px;border-radius:50%;background:rgba(216,90,48,0.04);pointer-events:none}
+
+  .eyebrow{font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:#63cfff;margin-bottom:1.1rem;display:flex;align-items:center;gap:10px;animation:fadeIn 0.6s ease both}
+  .eyebrow::before{content:'';width:24px;height:1px;background:#63cfff}
+
+  .hero-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,12vw,108px);line-height:0.87;color:#f0ebe0;letter-spacing:0.02em;margin-bottom:0.5rem;animation:fadeUp 0.7s ease 0.1s both}
+  .hero-name em{color:#D85A30;font-style:normal}
+  .hero-sub{font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,3vw,26px);color:#2a4050;letter-spacing:0.2em;margin-bottom:1.5rem;animation:fadeUp 0.7s ease 0.2s both}
+
+  .ai-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(99,207,255,0.07);border:0.5px solid rgba(99,207,255,0.2);border-radius:20px;padding:5px 16px;font-size:11px;color:#63cfff;letter-spacing:0.1em;margin-bottom:1.6rem;animation:fadeUp 0.7s ease 0.3s both,borderGlow 3s ease infinite}
+  .pulse-dot{width:7px;height:7px;border-radius:50%;background:#63cfff;animation:pulse 2s infinite;flex-shrink:0}
+
+  .hero-desc{font-size:13.5px;color:#6a6660;line-height:1.85;max-width:440px;margin-bottom:2.2rem;animation:fadeUp 0.7s ease 0.4s both}
+  .hero-desc strong{color:#c8c4bc;font-weight:400}
+
+  .stats{display:flex;gap:2.5rem;flex-wrap:wrap;animation:fadeUp 0.7s ease 0.5s both}
+  .stat-n{font-family:'Bebas Neue',sans-serif;font-size:38px;color:#f0ebe0;letter-spacing:0.05em;display:block}
+  .stat-l{font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#323238;display:block}
+
+  /* TICKER */
+  .ai-ticker{background:#0c0d10;border-top:0.5px solid #18181e;border-bottom:0.5px solid #18181e;padding:10px 0;overflow:hidden}
+  .ticker-inner{display:flex;gap:0;white-space:nowrap;animation:ticker 22s linear infinite}
+  .ticker-item{font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:#263040;padding:0 2.5rem}
+  .ticker-item span{color:#63cfff}
+
+  /* SECTION */
+  .sec{padding:2.5rem 2.5rem;border-bottom:0.5px solid #111116}
+  .sec-lbl{font-size:9px;letter-spacing:0.28em;text-transform:uppercase;color:#63cfff;margin-bottom:1.6rem;display:flex;align-items:center;gap:10px}
+  .sec-lbl::after{content:'';flex:1;height:0.5px;background:#1a1a1e}
+
+  /* ABOUT */
+  .avail{display:inline-flex;align-items:center;gap:6px;background:rgba(29,158,117,0.08);border:0.5px solid rgba(29,158,117,0.2);border-radius:20px;padding:5px 14px;font-size:11px;color:#1D9E75;margin-bottom:1.2rem;letter-spacing:0.08em}
+  .dot-g{width:6px;height:6px;border-radius:50%;background:#1D9E75;animation:pulse 2s infinite}
+  .about-p{font-size:13.5px;color:#7a7670;line-height:1.9;max-width:600px}
+  .about-p strong{color:#e0dbd2;font-weight:500}
+  .about-p .hl{color:#63cfff;font-weight:400}
+
+  /* WORK FILTER */
+  .works-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.6rem}
+  .filter-btn{background:#0e0f12;border:0.5px solid #222228;border-radius:4px;padding:7px 15px;font-size:11px;color:#5a5a62;cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:0.08em;transition:all 0.2s}
+  .filter-btn:hover{color:#e2ddd4;border-color:#3a3a44}
+  .filter-btn.on{background:rgba(216,90,48,0.1);border-color:rgba(216,90,48,0.3);color:#D85A30}
+
+  /* WORK GRID */
+  .works-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .wcard{background:#0e0f12;border:0.5px solid #1e1e24;border-radius:8px;overflow:hidden;cursor:pointer;transition:border-color 0.25s,transform 0.25s}
+  .wcard:hover{border-color:#63cfff;transform:translateY(-4px)}
+  .wcard.hidden{display:none}
+
+  .wthumb{height:118px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .wthumb-cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:background 0.2s}
+  .wcard:hover .wthumb-cover{background:rgba(8,9,11,0.2)}
+  .play-ring{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(99,207,255,0.45);display:flex;align-items:center;justify-content:center;transition:border-color 0.2s,transform 0.2s}
+  .wcard:hover .play-ring{border-color:rgba(99,207,255,0.9);transform:scale(1.08)}
+  .play-ring i{font-size:18px;color:#63cfff;margin-left:2px}
+
+  .winfo{padding:12px 14px 14px}
+  .wtitle{font-size:12.5px;color:#d0cbc2;font-weight:500;margin-bottom:4px}
+  .wmeta{font-size:10px;color:#383840;display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+  .wtag{font-size:9px;padding:2px 8px;border-radius:3px;letter-spacing:0.07em}
+  .wtag.ai{background:rgba(99,207,255,0.08);color:#63cfff}
+  .wtag.fin{background:rgba(250,199,117,0.08);color:#FAC775}
+  .wtag.inf{background:rgba(212,83,126,0.1);color:#D4537E}
+  .wtag.long{background:rgba(29,158,117,0.08);color:#1D9E75}
+  .wtag.samp{background:rgba(216,90,48,0.1);color:#D85A30}
+
+  .open-btn{background:rgba(99,207,255,0.06);border:0.5px solid rgba(99,207,255,0.18);border-radius:3px;padding:4px 10px;font-size:10px;color:#63cfff;cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:0.07em;margin-top:9px;display:inline-flex;align-items:center;gap:4px;transition:background 0.2s}
+  .open-btn:hover{background:rgba(99,207,255,0.14)}
+
+  /* SKILLS */
+  .skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .sk{background:#0e0f12;border:0.5px solid #1e1e24;border-radius:7px;padding:15px 16px;display:flex;flex-direction:column;gap:7px;transition:border-color 0.2s,transform 0.2s}
+  .sk:hover{transform:translateY(-2px)}
+  .sk i{font-size:22px}
+  .sk-name{font-size:12.5px;color:#c8c4bc;font-weight:500}
+  .sk-sub{font-size:10px;color:#383840;letter-spacing:0.05em}
+  .sk.ai-sk{border-color:rgba(99,207,255,0.14);background:rgba(99,207,255,0.02)}
+  .sk.ai-sk:hover{border-color:rgba(99,207,255,0.35)}
+  .sk.ai-sk i{color:#63cfff}
+  .sk.ed-sk i{color:#D85A30}
+  .sk.ed-sk:hover{border-color:rgba(216,90,48,0.3)}
+
+  /* TOOLS */
+  .tools-wrap{margin-top:1.8rem;display:flex;flex-direction:column;gap:1.4rem}
+  .tg-lbl{font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#383840;margin-bottom:9px}
+  .tool-row{display:flex;flex-wrap:wrap;gap:8px}
+  .tool{background:#0e0f12;border:0.5px solid #1e1e24;border-radius:4px;padding:7px 16px;font-size:12px;color:#7a7670;transition:border-color 0.2s,color 0.2s}
+  .tool:hover{border-color:#3a3a44;color:#c8c4bc}
+  .tool.ai{border-color:rgba(99,207,255,0.14);color:#4a8aaa;background:rgba(99,207,255,0.03)}
+  .tool.ai:hover{border-color:rgba(99,207,255,0.4);color:#63cfff}
+  .tool.ai i{font-size:11px;margin-right:4px}
+
+  /* BRANDS */
+  .brands-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .bcard{background:#0e0f12;border:0.5px solid #1e1e24;border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:9px;cursor:pointer;transition:border-color 0.2s,transform 0.2s;text-decoration:none}
+  .bcard:hover{transform:translateY(-3px)}
+  .bcard.yt-c:hover{border-color:#D85A30}
+  .bcard.food-c:hover{border-color:#FAC775}
+  .bcard.edu-c:hover{border-color:#63cfff}
+  .bicon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .bicon.yt{background:rgba(216,90,48,0.1)}
+  .bicon.yt i{color:#D85A30}
+  .bicon.food{background:rgba(250,199,117,0.08)}
+  .bicon.food i{color:#FAC775}
+  .bicon.edu{background:rgba(99,207,255,0.07)}
+  .bicon.edu i{color:#63cfff}
+  .bname{font-size:13px;color:#d0cbc2;font-weight:500}
+  .bmeta{font-size:11px;color:#383840}
+  .btag{font-size:10px;padding:2px 9px;border-radius:3px;display:inline-block;margin-top:4px}
+  .btag.yt{background:rgba(216,90,48,0.1);color:#D85A30}
+  .btag.food{background:rgba(250,199,117,0.08);color:#FAC775}
+  .btag.edu{background:rgba(99,207,255,0.07);color:#63cfff}
+
+  /* CONTACT */
+  .contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+  .ccard{background:#0e0f12;border:0.5px solid #1e1e24;border-radius:7px;padding:15px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:border-color 0.2s,transform 0.2s;text-decoration:none}
+  .ccard:hover{transform:translateY(-2px)}
+  .ccard.em:hover{border-color:#D85A30}
+  .ccard.ph:hover{border-color:#1D9E75}
+  .ccard.ig:hover{border-color:#D4537E}
+  .ccard.li:hover{border-color:#63cfff}
+  .cico{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .cico.em{background:rgba(216,90,48,0.1)}
+  .cico.em i{color:#D85A30;font-size:17px}
+  .cico.ph{background:rgba(29,158,117,0.1)}
+  .cico.ph i{color:#1D9E75;font-size:17px}
+  .cico.ig{background:rgba(212,83,126,0.1)}
+  .cico.ig i{color:#D4537E;font-size:17px}
+  .cico.li{background:rgba(99,207,255,0.07)}
+  .cico.li i{color:#63cfff;font-size:17px}
+  .cinfo p:first-child{font-size:9px;text-transform:uppercase;letter-spacing:0.14em;color:#2a2a32;margin-bottom:2px}
+  .cinfo p:last-child{font-size:11px;color:#8a8680;word-break:break-all}
+
+  /* FOOTER */
+  .footer{padding:2rem 2.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-top:0.5px solid #111116}
+  .foot-name{font-family:'Bebas Neue',sans-serif;font-size:22px;color:#1e1e26;letter-spacing:0.1em}
+  .foot-note{font-size:10px;color:#1e1e26;letter-spacing:0.12em}
+
+  /* MODAL */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(4,5,7,0.94);z-index:999;align-items:center;justify-content:center;padding:1rem}
+  .modal-bg.open{display:flex}
+  .modal{background:#0e0f12;border:0.5px solid #2a2a34;border-radius:10px;width:min(680px,96vw);max-height:92vh;overflow-y:auto;animation:modalIn 0.3s ease}
+  .modal-head{padding:20px 22px 15px;border-bottom:0.5px solid #1a1a20;display:flex;justify-content:space-between;align-items:flex-start}
+  .modal-title{font-size:15px;color:#e0dbd2;font-weight:500}
+  .modal-cat{font-size:10px;color:#4a4a54;letter-spacing:0.12em;text-transform:uppercase;margin-top:4px}
+  .modal-close{background:none;border:none;color:#4a4a54;cursor:pointer;font-size:22px;padding:0;line-height:1;transition:color 0.2s}
+  .modal-close:hover{color:#e0dbd2}
+  .modal-video{width:100%;aspect-ratio:16/9;background:#060708}
+  .modal-video iframe{width:100%;height:100%;border:none;display:block}
+  .modal-foot{padding:15px 22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .modal-ext{display:inline-flex;align-items:center;gap:6px;background:rgba(99,207,255,0.07);border:0.5px solid rgba(99,207,255,0.2);border-radius:4px;padding:8px 16px;font-size:11px;color:#63cfff;cursor:pointer;letter-spacing:0.07em;font-family:'Inter',sans-serif;transition:background 0.2s;text-decoration:none}
+  .modal-ext:hover{background:rgba(99,207,255,0.14)}
+
+  /* RESPONSIVE */
+  @media(max-width:600px){
+    .hero{padding:3rem 1.4rem 2.5rem}
+    .sec{padding:2rem 1.4rem}
+    .topnav{padding:0 1.4rem}
+    .nav-links{gap:2px}
+    .nav-link{padding:6px 10px;font-size:10px}
+    .stats{gap:1.4rem}
+    .footer{padding:1.5rem 1.4rem}
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <span class="nav-logo">AB</span>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="navTo('about',this)">About</button>
+    <button class="nav-link" onclick="navTo('work',this)">Work</button>
+    <button class="nav-link" onclick="navTo('skills',this)">Skills</button>
+    <button class="nav-link" onclick="navTo('brands',this)">Brands</button>
+    <button class="nav-link" onclick="navTo('contact',this)">Contact</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="scan"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <p class="eyebrow">Video Editor · AI Integrator</p>
+  <div class="hero-name">AMITABH<br><em>BAJPAI</em></div>
+  <div class="hero-sub">Where Editing Meets Intelligence</div>
+  <div class="ai-pill"><div class="pulse-dot"></div> AI-Powered Editing Pipeline &nbsp;·&nbsp; Open for Projects</div>
+  <p class="hero-desc">Cinematic storytelling supercharged by <strong>Veo3 · Google Flow · Higgsfield · Omni</strong> — delivering content that's faster, smarter, and unforgettable.</p>
+  <div class="stats">
+    <div><span class="stat-n">2+</span><span class="stat-l">Years exp.</span></div>
+    <div><span class="stat-n">3+</span><span class="stat-l">Active brands</span></div>
+    <div><span class="stat-n">AI</span><span class="stat-l">Integrated</span></div>
+    <div><span class="stat-n">4K</span><span class="stat-l">Output</span></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ai-ticker" aria-hidden="true">
+  <div class="ticker-inner">
+    <span class="ticker-item">After Effects</span>
+    <span class="ticker-item">CapCut</span>
+    <span class="ticker-item"><span>Veo 3</span></span>
+    <span class="ticker-item"><span>Google Flow</span></span>
+    <span class="ticker-item"><span>Higgsfield</span></span>
+    <span class="ticker-item"><span>Omni</span></span>
+    <span class="ticker-item">AI Thumbnails</span>
+    <span class="ticker-item">Color Grading</span>
+    <span class="ticker-item">Motion Graphics</span>
+    <span class="ticker-item">Rokda Guru</span>
+    <span class="ticker-item">House of Kachauris</span>
+    <span class="ticker-item">After Effects</span>
+    <span class="ticker-item">CapCut</span>
+    <span class="ticker-item"><span>Veo 3</span></span>
+    <span class="ticker-item"><span>Google Flow</span></span>
+    <span class="ticker-item"><span>Higgsfield</span></span>
+    <span class="ticker-item"><span>Omni</span></span>
+    <span class="ticker-item">AI Thumbnails</span>
+    <span class="ticker-item">Color Grading</span>
+    <span class="ticker-item">Motion Graphics</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="sec reveal" id="about">
+  <p class="sec-lbl">About me</p>
+  <div class="avail"><div class="dot-g"></div>&nbsp; Available for new projects</div>
+  <p class="about-p">
+    I'm <strong>Amitabh Bajpai</strong> — a video editor who doesn't just cut clips, but <span class="hl">engineers content experiences using AI</span>.
+    I combine the craft of storytelling with tools like <strong>Veo3, Google Flow, Omni, and Higgsfield</strong> to produce content that
+    looks like it had a production budget 10× the actual cost. Currently working with <strong>Rokda Guru, House of Kachauris</strong>
+    and as <strong>College Club Editor</strong>. My workflow is faster, smarter, and AI-first — so your brand always stands out.
+  </p>
+</section>
+
+<!-- WORK -->
+<section class="sec reveal" id="work">
+  <p class="sec-lbl">Work</p>
+  <div class="works-filter">
+    <button class="filter-btn on" onclick="filter('all',this)">All</button>
+    <button class="filter-btn" onclick="filter('samp',this)">Sample</button>
+    <button class="filter-btn" onclick="filter('fin',this)">Finance</button>
+    <button class="filter-btn" onclick="filter('inf',this)">Influencer</button>
+    <button class="filter-btn" onclick="filter('ai',this)">AI Based</button>
+    <button class="filter-btn" onclick="filter('long',this)">Long Format</button>
+  </div>
+  <div class="works-grid" id="wgrid">
+
+    <div class="wcard" data-cat="samp"
+      data-url="https://drive.google.com/file/d/11GXJvq-Aoavs4frQYJgV0HXK2vKbv-DB/preview"
+      data-ext="https://drive.google.com/file/d/11GXJvq-Aoavs4frQYJgV0HXK2vKbv-DB/view"
+      data-title="Sample Reel" data-cat-label="Sample">
+      <div class="wthumb" style="background:#100e0c">
+        <div class="wthumb-cover"><div class="play-ring"><i class="ti ti-player-play"></i></div></div>
+      </div>
+      <div class="winfo">
+        <p class="wtitle">Sample Reel</p>
+        <div class="wmeta"><span>Showreel</span><span class="wtag samp">Sample</span></div>
+        <button class="open-btn"><i class="ti ti-player-play" style="font-size:10px"></i>&nbsp;Watch</button>
+      </div>
+    </div>
+
+    <div class="wcard" data-cat="fin"
+      data-url="https://drive.google.com/file/d/1bsBB-kTJMg-DUuicewwoa4K99HYkvede/preview"
+      data-ext="https://drive.google.com/file/d/1bsBB-kTJMg-DUuicewwoa4K99HYkvede/view"
+      data-title="Finance Edit #1" data-cat-label="Finance">
+      <div class="wthumb" style="background:#090e10">
+        <div class="wthumb-cover"><div class="play-ring"><i class="ti ti-player-play"></i></div></div>
+      </div>
+      <div class="winfo">
+        <p class="wtitle">Finance Edit #1</p>
+        <div class="wmeta"><span>Brand Content</span><span class="wtag fin">Finance</span></div>
+        <button class="open-btn"><i class="ti ti-player-play" style="font-size:10px"></i>&nbsp;Watch</button>
+      </div>
+    </div>
+
+    <div class="wcard" data-cat="fin"
+      data-url="https://drive.google.com/file/d/13sYbc4DiDtLxtIR2QUlsfrb3V75Igz4N/preview"
+      data-ext="https://drive.google.com/file/d/13sYbc4DiDtLxtIR2QUlsfrb3V75Igz4N/view"
+      data-title="Finance Edit #2" data-cat-label="Finance">
+      <div class="wthumb" style="background:#090e10">
+        <div class="wthumb-cover"><div class="play-ring"><i class="ti ti-player-play"></i></div></div>
+      </div>
+      <div class="winfo">
+        <p class="wtitle">Finance Edit #2</p>
+        <div class="wmeta"><span>Brand Content</span><span class="wtag fin">Finance</span></div>
+        <button class="open-btn"><i class="ti ti-player-play" style="font-size:10px"></i>&nbsp;Watch</button>
+      </div>
+    </div>
+
+    <div class="wcard" data-cat="inf"
+      data-url="https://drive.google.com/file/d/1_Q6mf5R9maaZJ1A1G2-KN7PGHF1u3alT/preview"
+      data-ext="https://drive.google.com/file/d/1_Q6mf5R9maaZJ1A1G2-KN7PGHF1u3alT/view"
+      data-title="Influencer Reel #1" data-cat-label="Influencer">
+      <div class="wthumb" style="background:#0f0c10">
+        <div class="wthumb-cover"><div class="play-ring"><i class="ti ti-player-play"></i></div></div>
+      </div>
+      <div class="winfo">
+        <p class="wtitle">Influencer Reel #1</p>
+        <div class="wmeta"><span>Social Content</span><span class="wtag inf">Influencer</span></div>
+        <button class="open-btn"><i class="ti ti-player-play" style="font-size:10px"></i>&nbsp;Watch</button>
+      </div>
+    </div>
+
+    <div class="wcard" data-cat="inf"
+      data-url="https://drive.google.com/file/d/1xkxZ_p0G-LjAK7ZunJs9qvPaq4oi26oV/preview"
+      data-ext="https://drive.google.com/file/d/1xkxZ_p0G-LjAK7ZunJs9qvPaq4oi26oV/view"
+      data-title="Influencer Reel #2" data-cat-label="Influencer">
+      <div class="wthumb" style="background:#0f0c10">
+        <div class="wthumb-cover"><div class="play-ring"><i class="ti ti-player-play"></i></div></div>
+      </div>
+      <div class="winfo">
+        <p class="wtitle">Influencer Reel #2</p>
+        <div class="wmeta"><span>Social Content</span><span class="wtag inf">Influencer</span></div>
+        <button class="open-btn"><i class="ti ti-player-play" style="font-size:10px"></i>&nbsp;Watch</button>
+      </div>
+    </div>
+
+    <div class="wcard" data-cat="ai"
+      data-url="https://drive.google.com/file/d/13ab4amT4EmwqK0oahuBmXETKM9F-_af6/preview"
+      data-ext="https://drive.google.com/file/d/13ab4amT4EmwqK0oahuBmXETKM9F-_af6/view"
+      data-title="AI Edit #1" data-cat-label="AI Based">
+      <div class="wthumb" style="background:#080e14">
+        <div class="wthumb-cover"><div class="play-ring"><i class="ti ti-player-play"></i></div></div>
+      </div>
+      <div class="winfo">
+        <p class="wtitle">AI Edit #1</p>
+        <div class="wmeta"><span>AI-Powered</span><span class="wtag ai">AI Based</span></div>
+        <button class="open-btn"><i class="ti ti-player-play" style="font-size:10px"></i>&nbsp;Watch</button>
+      </div>
+    </div>
+
+    <div class="wcard" data-cat="ai"
+      data-url="https://drive.google.com/file/d/1PI6R9DnalWNsPIwVA69r9Ao2ip4yyjs9/preview"
+      data-ext="https://drive.google.com/file/d/1PI6R9DnalWNsPIwVA69r9Ao2ip4yyjs9/view"
+      data-title="AI Edit #2" data-cat-label="AI Based">
+      <div class="wthumb" style="background:#080e14">
+        <div class="wthumb-cover"><div class="play-ring"><i class="ti ti-player-play"></i></div></div>
+      </div>
+      <div class="winfo">
+        <p class="wtitle">AI Edit #2</p>
+        <div class="wmeta"><span>AI-Powered</span><span class="wtag ai">AI Based</span></div>
+        <button class="open-btn"><i class="ti ti-player-play" style="font-size:10px"></i>&nbsp;Watch</button>
+      </div>
+    </div>
+
+    <div class="wcard" data-cat="long"
+      data-url="https://www.youtube.com/embed/vQODDRaLCx0"
+      data-ext="https://youtu.be/vQODDRaLCx0"
+      data-title="Long Format — YouTube" data-cat-label="Long Format">
+      <div class="wthumb" style="background:#090c10">
+        <div class="wthumb-cover"><div class="play-ring"><i class="ti ti-brand-youtube"></i></div></div>
+      </div>
+      <div class="winfo">
+        <p class="wtitle">Long Format — YouTube</p>
+        <div class="wmeta"><span>YouTube</span><span class="wtag long">Long Format</span></div>
+        <button class="open-btn"><i class="ti ti-player-play" style="font-size:10px"></i>&nbsp;Watch</button>
+      </div>
+    </div>
+
+    <div class="wcard" data-cat="long"
+      data-url="https://drive.google.com/file/d/1Ss2J4G2hxyKYpA7hBl0bXEIJprGWXkW8/preview"
+      data-ext="https://drive.google.com/file/d/1Ss2J4G2hxyKYpA7hBl0bXEIJprGWXkW8/view"
+      data-title="Long Format #2" data-cat-label="Long Format">
+      <div class="wthumb" style="background:#090c10">
+        <div class="wthumb-cover"><div class="play-ring"><i class="ti ti-player-play"></i></div></div>
+      </div>
+      <div class="winfo">
+        <p class="wtitle">Long Format #2</p>
+        <div class="wmeta"><span>Long Edit</span><span class="wtag long">Long Format</span></div>
+        <button class="open-btn"><i class="ti ti-player-play" style="font-size:10px"></i>&nbsp;Watch</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="sec reveal" id="skills">
+  <p class="sec-lbl">Skills</p>
+  <div class="skill-grid">
+    <div class="sk ed-sk"><i class="ti ti-cut"></i><span class="sk-name">Video Editing</span><span class="sk-sub">Cuts · pacing · story</span></div>
+    <div class="sk ai-sk"><i class="ti ti-sparkles"></i><span class="sk-name">AI-Based Editing</span><span class="sk-sub">AI-assisted workflows</span></div>
+    <div class="sk ai-sk"><i class="ti ti-photo-ai"></i><span class="sk-name">AI Thumbnails</span><span class="sk-sub">Generated + designed</span></div>
+    <div class="sk ed-sk"><i class="ti ti-wand"></i><span class="sk-name">Motion Graphics</span><span class="sk-sub">After Effects · transitions</span></div>
+    <div class="sk ai-sk"><i class="ti ti-robot"></i><span class="sk-name">AI Video Gen</span><span class="sk-sub">Veo3 · Higgsfield · Flow</span></div>
+    <div class="sk ed-sk"><i class="ti ti-adjustments"></i><span class="sk-name">Color & Sound</span><span class="sk-sub">Grading · audio mix</span></div>
+  </div>
+  <div class="tools-wrap">
+    <div>
+      <p class="tg-lbl">Editing tools</p>
+      <div class="tool-row">
+        <span class="tool">After Effects</span>
+        <span class="tool">CapCut</span>
+      </div>
+    </div>
+    <div>
+      <p class="tg-lbl">AI tools</p>
+      <div class="tool-row">
+        <span class="tool ai"><i class="ti ti-sparkles"></i>Veo 3</span>
+        <span class="tool ai"><i class="ti ti-sparkles"></i>Omni</span>
+        <span class="tool ai"><i class="ti ti-sparkles"></i>Google Flow</span>
+        <span class="tool ai"><i class="ti ti-sparkles"></i>Higgsfield</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BRANDS -->
+<section class="sec reveal" id="brands">
+  <p class="sec-lbl">Brands</p>
+  <div class="brands-grid">
+    <a class="bcard yt-c" href="https://www.youtube.com/@Rokdaguru" target="_blank" rel="noopener">
+      <div class="bicon yt"><i class="ti ti-brand-youtube"></i></div>
+      <p class="bname">Rokda Guru</p>
+      <p class="bmeta">YouTube Channel</p>
+      <span class="btag yt">Content Editing</span>
+    </a>
+    <div class="bcard food-c">
+      <div class="bicon food"><i class="ti ti-tools-kitchen-2"></i></div>
+      <p class="bname">House of Kachauris</p>
+      <p class="bmeta">Food Brand</p>
+      <span class="btag food">Brand Videos</span>
+    </div>
+    <div class="bcard edu-c">
+      <div class="bicon edu"><i class="ti ti-school"></i></div>
+      <p class="bname">College Club</p>
+      <p class="bmeta">Campus Media</p>
+      <span class="btag edu">Club Editor</span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="sec reveal" id="contact" style="border-bottom:none">
+  <p class="sec-lbl">Contact</p>
+  <div class="contact-grid">
+    <a class="ccard em" href="mailto:amitabhbajpai00@gmail.com">
+      <div class="cico em"><i class="ti ti-mail"></i></div>
+      <div class="cinfo"><p>Email</p><p>amitabhbajpai00@gmail.com</p></div>
+    </a>
+    <a class="ccard ph" href="tel:+919956449696">
+      <div class="cico ph"><i class="ti ti-phone"></i></div>
+      <div class="cinfo"><p>Phone</p><p>+91 99564 49696</p></div>
+    </a>
+    <a class="ccard ig" href="https://instagram.com/amitabhbajpai_47" target="_blank" rel="noopener">
+      <div class="cico ig"><i class="ti ti-brand-instagram"></i></div>
+      <div class="cinfo"><p>Instagram</p><p>@amitabhbajpai_47</p></div>
+    </a>
+    <a class="ccard li" href="https://www.linkedin.com/in/amitabhbajpai47/" target="_blank" rel="noopener">
+      <div class="cico li"><i class="ti ti-brand-linkedin"></i></div>
+      <div class="cinfo"><p>LinkedIn</p><p>amitabhbajpai47</p></div>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <span class="foot-name">AMITABH BAJPAI</span>
+  <span class="foot-note">© 2025 · AI-Integrated Video Editor</span>
+</footer>
+
+<!-- VIDEO MODAL -->
+<div class="modal-bg" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-head">
+      <div>
+        <p class="modal-title" id="modal-title">Title</p>
+        <p class="modal-cat" id="modal-cat">Category</p>
+      </div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close video"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-video">
+      <iframe id="modal-iframe" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    </div>
+    <div class="modal-foot">
+      <a class="modal-ext" id="modal-ext-link" href="#" target="_blank" rel="noopener">
+        <i class="ti ti-external-link" style="font-size:12px"></i>&nbsp; Open in Drive / YouTube
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Work card click -> open modal
+  document.querySelectorAll('.wcard').forEach(function(card) {
+    card.addEventListener('click', function() {
+      openModal(
+        card.dataset.url,
+        card.dataset.ext,
+        card.dataset.title,
+        card.dataset.catLabel
+      );
+    });
+  });
+
+  function openModal(url, ext, title, cat) {
+    document.getElementById('modal-iframe').src = url;
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-cat').textContent = cat;
+    document.getElementById('modal-ext-link').href = ext;
+    document.getElementById('modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    document.getElementById('modal-iframe').src = '';
+    document.body.style.overflow = '';
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modal')) closeModal();
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // Filter
+  function filter(cat, btn) {
+    document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('on'); });
+    btn.classList.add('on');
+    document.querySelectorAll('.wcard').forEach(function(c) {
+      if (cat === 'all' || c.dataset.cat === cat) {
+        c.classList.remove('hidden');
+      } else {
+        c.classList.add('hidden');
+      }
+    });
+  }
+
+  // Nav scroll
+  function navTo(id, btn) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    document.querySelectorAll('.nav-link').forEach(function(l) { l.classList.remove('active'); });
+    btn.classList.add('active');
+  }
+
+  // Scroll-reveal
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.reveal').forEach(function(el) { observer.observe(el); });
+
+  // Active nav on scroll
+  var sections = ['about','work','skills','brands','contact'];
+  var navLinks = document.querySelectorAll('.nav-link');
+  window.addEventListener('scroll', function() {
+    var scrollY = window.scrollY + 120;
+    sections.forEach(function(id, i) {
+      var el = document.getElementById(id);
+      if (el && el.offsetTop <= scrollY) {
+        navLinks.forEach(function(l) { l.classList.remove('active'); });
+        if (navLinks[i]) navLinks[i].classList.add('active');
+      }
+    });
+  });
+</script>
+</body>
+</html>
